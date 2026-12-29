@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowUpRight, Cloud, GraduationCap, Mail, Mic, Monitor, Sun, Moon, Clock3 } from 'lucide-react';
+import { ArrowUpRight, Cloud, GraduationCap, Mail, Mic, Monitor, Clock3 } from 'lucide-react';
 import { runCommand } from '../lib/commands';
 
 type Weather = { temperature: number; weathercode: number; city: string };
