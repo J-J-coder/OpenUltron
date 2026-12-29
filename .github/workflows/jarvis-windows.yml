@@ -45,6 +45,19 @@ jobs:
       - name: Install JARVIS backend dependencies
         run: uv sync --locked --extra desktop --extra inference-cloud --extra inference-google --group desktop-native
 
+      - name: Build iPhone installable web app for the PC host
+        working-directory: frontend
+        run: npm run build
+
+      - name: Verify iPhone PWA output
+        shell: pwsh
+        run: |
+          $static = "src/ultron/server/static"
+          if (!(Test-Path "$static/index.html")) { throw "PWA index.html missing" }
+          if (!(Test-Path "$static/manifest.webmanifest")) { throw "PWA manifest missing" }
+          if (!(Get-ChildItem $static -Recurse -Filter "sw.js" -ErrorAction SilentlyContinue)) { throw "PWA service worker missing" }
+          Write-Host "JARVIS iPhone PWA assets verified."
+
       - name: Download Windows Ollama runtime
         shell: bash
         run: |
