@@ -136,7 +136,7 @@ jobs:
           script: |
             adb shell wm size 720x1600
             adb shell wm density 270
-            APK="$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+            APK="$(find "$GITHUB_WORKSPACE/android/src-tauri/gen/android/app/build/outputs/apk" -name '*.apk' -type f | head -n 1)"
             test -n "$APK"
             adb install -r "$APK"
             adb shell am start -n com.ultron.phone/.MainActivity
