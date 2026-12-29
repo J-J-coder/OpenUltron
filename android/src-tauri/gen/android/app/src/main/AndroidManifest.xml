@@ -4,6 +4,10 @@
     <!-- Ultron's ears (VoicePlugin.kt): asked for the first time you tap the core. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Vision: asked for the first time you open the camera. -->
     <uses-permission android:name="android.permission.CAMERA" />
@@ -33,6 +37,7 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.ultron_phone"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <service android:name=".WakeWordService" android:exported="false" android:foregroundServiceType="microphone" />
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:launchMode="singleTask"
