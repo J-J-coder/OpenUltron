@@ -157,10 +157,11 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
-    if (saved.jarvis !== 2) {
-      Object.assign(saved, { jarvis: 2, engine: 'ultron', accent: 'neon', lang: 'en-GB', kokoroVoice: 'bm_george' });
+    if (saved.jarvis !== 3) {
+      Object.assign(saved, { jarvis: 3, engine: 'ultron', accent: 'neon', lang: 'en-GB', kokoroVoice: 'bm_george' });
       if (onNativePhone()) {
-        // The user explicitly requested hands-free JARVIS on Android; preserve their later opt-out after this one-time migration.
+        // One-time migration for existing Android installs: enable the requested hands-free mode.
+        // Subsequent user changes are preserved.
         saved.autoListen = true;
         saved.wakeWord = true;
       }
@@ -1489,8 +1490,10 @@ export function UltronPage() {
         phoneEarsRef.current = false;
         stopNative();
         try {
-          await startWakeWord(settingsRef.current.lang);
+          // Finish speaking before opening the always-listening recognizer, otherwise
+          // Android can hear JARVIS saying its own wake word and wake immediately.
           await speakNative("Good night. I'll listen for Hey JARVIS.", settingsRef.current.lang, true, settingsRef.current.rate);
+          await startWakeWord(settingsRef.current.lang);
           const locked = await lockScreen();
           if (!locked) {
             await stopWakeWord();
