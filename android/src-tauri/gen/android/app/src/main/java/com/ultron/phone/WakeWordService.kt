@@ -120,6 +120,7 @@ class WakeWordService : Service() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("JARVIS", "Hey JARVIS"))
         }
         try {
