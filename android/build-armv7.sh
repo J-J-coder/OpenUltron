@@ -27,6 +27,18 @@ if ! unzip -Z1 "$APK" | grep -q '^lib/armeabi-v7a/.*\.so$'; then
   echo "ERROR: APK does not contain armeabi-v7a native libraries." >&2
   exit 1
 fi
+if ! unzip -Z1 "$APK" | grep -q '^lib/armeabi-v7a/liblitertlm_jni\\.so
+  echo "ERROR: This build was expected to be 32-bit-only, but contains arm64 libraries." >&2
+  exit 1
+fi
+
+echo
+echo "32-bit ARM APK: $APK"
+echo "NOTE: This verifies packaging, not runtime compatibility of every optional native SDK."
+; then
+  echo "ERROR: APK is missing LiteRT-LM's ARMv7 JNI runtime; on-device Gemma would not work." >&2
+  exit 1
+fi
 if unzip -Z1 "$APK" | grep -q '^lib/arm64-v8a/'; then
   echo "ERROR: This build was expected to be 32-bit-only, but contains arm64 libraries." >&2
   exit 1
