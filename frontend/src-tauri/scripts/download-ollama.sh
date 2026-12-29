@@ -124,7 +124,16 @@ case "$ARCHIVE_TYPE" in
         fi
         ;;
     zip)
-        unzip -q "$ARCHIVE_FILE" -d "$OLLAMA_TMP_DIR"
+        if command -v unzip >/dev/null 2>&1; then
+            unzip -q "$ARCHIVE_FILE" -d "$OLLAMA_TMP_DIR"
+        elif command -v python >/dev/null 2>&1; then
+            python -m zipfile -e "$ARCHIVE_FILE" "$OLLAMA_TMP_DIR"
+        elif command -v python3 >/dev/null 2>&1; then
+            python3 -m zipfile -e "$ARCHIVE_FILE" "$OLLAMA_TMP_DIR"
+        else
+            echo "Neither unzip nor Python is available to extract the Ollama ZIP archive"
+            exit 1
+        fi
         ;;
 esac
 

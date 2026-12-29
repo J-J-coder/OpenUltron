@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Routes, Route } from 'react-router';
+import { Routes, Route, Navigate } from 'react-router';
 import { Layout } from './components/Layout';
 import { lazyPage } from './components/lazyPage';
 import { UltronPage } from './pages/UltronPage';
@@ -12,6 +12,7 @@ import { OptInModal } from './components/OptInModal';
 import { UpdateChecker } from './components/Desktop/UpdateChecker';
 import { track, hashId } from './lib/analytics';
 import { offerAnalyticsChoice } from './lib/analytics-invitation';
+import { onNativePhone } from './lib/phone';
 
 // Loaded when first opened. UltronPage isn't: it is the window people start in, and the phone app.
 const ChatPage = lazyPage(() => import('./pages/ChatPage').then((m) => m.ChatPage));
@@ -21,6 +22,7 @@ const GetStartedPage = lazyPage(() => import('./pages/GetStartedPage').then((m) 
 const AgentsPage = lazyPage(() => import('./pages/AgentsPage').then((m) => m.AgentsPage));
 const DataSourcesPage = lazyPage(() => import('./pages/DataSourcesPage').then((m) => m.DataSourcesPage));
 const LogsPage = lazyPage(() => import('./pages/LogsPage').then((m) => m.LogsPage));
+const WallDashboardPage = lazyPage(() => import('./pages/WallDashboardPage').then((m) => m.WallDashboardPage));
 
 export default function App() {
   const [setupDone, setSetupDone] = useState(!isTauri());
@@ -197,7 +199,7 @@ export default function App() {
       <UpdateChecker />
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<ChatPage />} />
+          <Route index element={onNativePhone() ? <Navigate to="/wall" replace /> : <ChatPage />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="get-started" element={<GetStartedPage />} />
@@ -207,6 +209,7 @@ export default function App() {
         </Route>
         {/* Full-screen, outside the sidebar layout. */}
         <Route path="ultron" element={<UltronPage />} />
+        <Route path="wall" element={<WallDashboardPage />} />
       </Routes>
       <Toaster position="bottom-right" />
       {commandPaletteOpen && <CommandPalette />}

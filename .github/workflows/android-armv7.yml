@@ -1,0 +1,58 @@
+name: Android 32-bit ARM build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-armv7-32bit
+    paths:
+      - "android/**"
+      - "frontend/**"
+      - ".github/workflows/android-armv7.yml"
+
+jobs:
+  build-armv7:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install required npm version
+        run: npm install --global npm@11.19.0
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install Rust Android target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add armv7-linux-androideabi
+
+      - name: Build and verify 32-bit APK
+        run: bash android/build-armv7.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultron-android-armeabi-v7a-debug
+          path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
