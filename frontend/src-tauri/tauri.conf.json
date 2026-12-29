@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "JARVIS",
+  "productName": "Ultron",
   "version": "1.0.1",
-  "identifier": "com.jarvis.assistant",
+  "identifier": "com.ultron.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "JARVIS",
+        "title": "Ultron",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
