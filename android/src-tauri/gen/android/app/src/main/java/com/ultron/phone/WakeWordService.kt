@@ -101,7 +101,7 @@ class WakeWordService : Service() {
                 if (stopping || recognizer !== r) return
                 val heard = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (Regex("\\b(hey\\s+)?(jarvis|jarviss|jarvus|jarv)\\b", RegexOption.IGNORE_CASE).containsMatchIn(heard)) {
-                    onWake()
+                    onWake(heard)
                 } else {
                     restartRecognition(r)
                 }
@@ -137,9 +137,9 @@ class WakeWordService : Service() {
         handler.postDelayed({ startRecognition() }, 700L)
     }
 
-    private fun onWake() {
+    private fun onWake(heard: String) {
         if (stopping) return
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_TRIGGERED, true).apply()
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_TRIGGERED, true).putString(KEY_TEXT, heard).apply()
         getSystemService(NotificationManager::class.java).notify(WAKE_NOTIFICATION_ID, buildNotification("Hey JARVIS heard you — tap to open"))
         val open = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -165,6 +165,7 @@ class WakeWordService : Service() {
     companion object {
         const val PREFS = "jarvis.wake"
         const val KEY_TRIGGERED = "triggered"
+        const val KEY_TEXT = "heard_text"
         private const val CHANNEL_ID = "jarvis_wake_word"
         private const val NOTIFICATION_ID = 41
         private const val WAKE_NOTIFICATION_ID = 42
