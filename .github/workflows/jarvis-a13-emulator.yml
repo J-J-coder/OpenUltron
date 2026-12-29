@@ -74,6 +74,8 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -skin 1080x2408 -dpi-device 400 -memory 4096
           disable-animations: true
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
           script: |
             adb install -r android/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
             adb shell pm grant com.ultron.phone android.permission.RECORD_AUDIO
