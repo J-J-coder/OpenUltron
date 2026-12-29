@@ -73,3 +73,77 @@ jobs:
           path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  emulator-smoke:
+    name: Android 14 emulator smoke test (A13-sized display)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Use required npm version
+        run: npm install --global npm@11.19.0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Set up Rust for emulator
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build:tauri
+
+      - name: Build emulator APK
+        working-directory: android
+        run: ../frontend/node_modules/.bin/tauri android build --apk --debug --target x86_64
+
+      - name: Launch on Android 14 emulator at Galaxy A13 resolution
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096
+          script: |
+            adb shell wm size 720x1600
+            adb shell wm density 270
+            APK="$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+            test -n "$APK"
+            adb install -r "$APK"
+            adb shell am start -n com.ultron.phone/.MainActivity
+            for i in $(seq 1 25); do
+              if adb shell pidof com.ultron.phone >/dev/null 2>&1; then
+                echo "JARVIS process launched successfully on Android 14 emulator."
+                exit 0
+              fi
+              sleep 1
+            done
+            adb logcat -d -s AndroidRuntime:E
+            exit 1
