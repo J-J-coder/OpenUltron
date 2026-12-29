@@ -225,9 +225,9 @@ export async function lockScreen(): Promise<boolean> {
   return !!r?.locked;
 }
 
-export async function consumeWakeTrigger(): Promise<boolean> {
-  const r = await invoke<{ woke?: boolean }>('plugin:ultronvoice|consumeWakeTrigger');
-  return !!r?.woke;
+export async function consumeWakeTrigger(): Promise<{ woke: boolean; text: string }> {
+  const r = await invoke<{ woke?: boolean; text?: string }>('plugin:ultronvoice|consumeWakeTrigger');
+  return { woke: !!r?.woke, text: r?.text ?? '' };
 }
 
 /** The text of a QR code in the camera's picture, or ''. Only the middle square is read. */
