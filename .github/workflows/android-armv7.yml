@@ -29,6 +29,9 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
+      - name: Install required npm version
+        run: npm install --global npm@11.19.0
+
       - name: Install Android SDK and NDK
         run: |
           sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
