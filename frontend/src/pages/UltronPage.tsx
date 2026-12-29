@@ -1940,8 +1940,8 @@ export function UltronPage() {
       <div className="jv-grid" aria-hidden />
       {/* Credit on every launch and in every screen recording */}
       <div className="jv-splash" aria-hidden>
-        <div className="jv-brand">U·L·T·R·O·N</div>
-        <div className="jv-sub">Open Ultron · by Nitish</div>
+        <div className="jv-brand">{onPhone() ? 'J·A·R·V·I·S' : 'U·L·T·R·O·N'}</div>
+        <div className="jv-sub">{onPhone() ? 'Personal AI · OpenUltron' : 'Open Ultron · by Nitish'}</div>
         <div className="jv-sub jv-url">{REPO}</div>
       </div>
 
@@ -2620,10 +2620,10 @@ export function UltronPage() {
               <span>Hands-free (start listening automatically without pressing Space)</span>
             </label>
             <label className="jv-check">
-              <Tip text="Only start listening when you say “Ultron”. Follow-up questions within 30 seconds don’t need it again.">
+              <Tip text={onNativePhone() ? 'Require “Hey JARVIS” before each new conversation. Keep Hands-free on while the app is open; “Hey JARVIS, good night” starts visible background listening and locks the screen if JARVIS Pilot is enabled in Accessibility.' : 'Only start listening when you say “Ultron”. Follow-up questions within 30 seconds don’t need it again.'}>
                 <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
               </Tip>
-              <span>Say “Ultron” to start (follow-ups within 30 s don’t need it)</span>
+              <span>{onNativePhone() ? 'Wake word: “Hey JARVIS”' : 'Say “Ultron” to start (follow-ups within 30 s don’t need it)'}</span>
             </label>
 
             <fieldset>
