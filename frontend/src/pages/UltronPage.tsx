@@ -3,7 +3,7 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
 import { authHeaders, fetchUltronDiagnostics, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { cameraCommand, checkLink, fetchHistory, hub, hudListening, isSynced, listenOnce, loadLink, logTurn, LOOK_SAID, askedLook, lookCommand, onNativePhone, onPhone, onWebPhone, saveLink, setupLink, shownLook, speakNative, stopNative, type Cam, type PhoneLink } from '../lib/phone';
+import { cameraCommand, checkLink, consumeWakeTrigger, fetchHistory, hub, hudListening, isSynced, listenOnce, loadLink, lockScreen, logTurn, LOOK_SAID, askedLook, lookCommand, onNativePhone, onPhone, onWebPhone, saveLink, setupLink, shownLook, speakNative, startWakeWord, stopNative, stopWakeWord, type Cam, type PhoneLink } from '../lib/phone';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { awake, giveUp, playOut } from '../lib/awake';
 import { isHindi, replyIn, replyLanguage } from '../lib/language';
@@ -157,7 +157,13 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
-    if (saved.jarvis !== 1) Object.assign(saved, { jarvis: 1, engine: 'ultron', accent: 'neon', lang: 'en-GB', kokoroVoice: 'bm_george' });
+    if (saved.jarvis !== 2) {
+      Object.assign(saved, { jarvis: 2, engine: 'ultron', accent: 'neon', lang: 'en-GB', kokoroVoice: 'bm_george' });
+      if (onNativePhone()) {
+        if (saved.autoListen === undefined) saved.autoListen = true;
+        if (saved.wakeWord === undefined) saved.wakeWord = true;
+      }
+    }
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
@@ -187,7 +193,7 @@ function systemPrompt(s: Settings, brief = false): string {
   return (
     'Your name is JARVIS: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud in polished British English. ' +
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
-    'If asked who you are or who made you, say exactly: I am Ultron, an Artificial Intelligence created by your creator. ' +
+    'If asked who you are or who made you, say exactly: I am JARVIS, your personal artificial intelligence assistant. ' +
     // Without this it gave that line to every question about OmniRoute, models or speed.
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
@@ -962,6 +968,21 @@ export function UltronPage() {
   }, [go, startRecognition, startEars]);
   resumeRef.current = resume;
 
+  useEffect(() => {
+    if (!onNativePhone()) return;
+    const id = window.setInterval(() => {
+      void consumeWakeTrigger().then((woke) => {
+        if (!woke) return;
+        awakeRef.current = Date.now() + FOLLOW_UP_MS;
+        setAwakeUntil(awakeRef.current);
+        phoneEarsRef.current = true;
+        autoListenAttemptedRef.current = true;
+        resumeRef.current();
+      }).catch(() => undefined);
+    }, 900);
+    return () => window.clearInterval(id);
+  }, []);
+
   // ----------------------------------------------------------------- speaking
   const playKokoro = useCallback(async (blob: Blob, runId: number) => {
     const ctx = ctxRef.current ?? new AudioContext();
@@ -1454,13 +1475,34 @@ export function UltronPage() {
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
       if (settingsRef.current.wakeWord) {
         // ponytail: fuzzy list of how speech-to-text tends to mishear "Ultron".
-        const WAKE = /\b(ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on)\b/i;
+        const WAKE = /\b(jarvis|jarviss|jarvus|jarv|jarvis's)\b/i;
         // Only the first question needs the wake word; follow-ups within
         // FOLLOW_UP_MS of Ultron finishing a reply are heard directly.
         const awake = Date.now() < awakeRef.current;
-        if (!awake && !WAKE.test(said)) return ignore('no “Ultron” wake word — turn it off in Settings to talk freely');
+        if (!awake && !WAKE.test(said)) return ignore('no “Hey JARVIS” wake word — turn it off in Settings to talk freely');
         if (!awake) orbBeat('wakeAt');
         said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
+      }
+      if (onNativePhone() && /^(good night|go to sleep|sleep mode)$/i.test(said)) {
+        phoneEarsRef.current = false;
+        stopNative();
+        try {
+          await startWakeWord(settingsRef.current.lang);
+          await speakNative("Good night. I'll listen for Hey JARVIS.", settingsRef.current.lang, true, settingsRef.current.rate);
+          const locked = await lockScreen();
+          if (!locked) {
+            await stopWakeWord();
+            say({ role: 'system', text: 'To turn the screen off, enable Pilot in Android Accessibility settings, then say “Hey JARVIS, good night” again.' });
+            phoneEarsRef.current = true;
+            resume();
+          }
+        } catch (e) {
+          await stopWakeWord();
+          say({ role: 'system', text: `Sleep mode could not start: ${(e as Error).message}` });
+          phoneEarsRef.current = true;
+          resume();
+        }
+        return;
       }
       await respond(said, true);
     },
@@ -1665,15 +1707,13 @@ export function UltronPage() {
       if (streamRef.current || phoneEarsRef.current) stopMic();
       return;
     }
-    if (
-      shouldAutoStartMic({
-        autoListen: true,
-        tourOpen: tour !== null,
-        onPhone: onPhone(),
-        alreadyAttempted: false,
-        micActive: !!streamRef.current || phoneEarsRef.current,
-      })
-    ) {
+    if (onNativePhone()) {
+      phoneEarsRef.current = true;
+      autoListenAttemptedRef.current = true;
+      resume();
+      return;
+    }
+    if (shouldAutoStartMic({ autoListen: true, tourOpen: tour !== null, onPhone: onPhone(), alreadyAttempted: false, micActive: !!streamRef.current || phoneEarsRef.current })) {
       autoListenAttemptedRef.current = true;
       void startMic();
     }
@@ -1683,19 +1723,20 @@ export function UltronPage() {
       autoListenAttemptedRef.current = false;
       return;
     }
-    if (
-      shouldAutoStartMic({
-        autoListen: !!settings.autoListen,
-        tourOpen: tour !== null,
-        onPhone: onPhone(),
-        alreadyAttempted: autoListenAttemptedRef.current,
-        micActive: !!streamRef.current || phoneEarsRef.current,
-      })
-    ) {
+    if (setup !== null || tour !== null) return;
+    if (onNativePhone()) {
+      if (!phoneEarsRef.current && !autoListenAttemptedRef.current) {
+        phoneEarsRef.current = true;
+        autoListenAttemptedRef.current = true;
+        resume();
+      }
+      return;
+    }
+    if (shouldAutoStartMic({ autoListen: !!settings.autoListen, tourOpen: tour !== null, onPhone: onPhone(), alreadyAttempted: autoListenAttemptedRef.current, micActive: !!streamRef.current || phoneEarsRef.current })) {
       autoListenAttemptedRef.current = true;
       void startMic();
     }
-  }, [settings.autoListen, tour, startMic]);
+  }, [settings.autoListen, tour, startMic, setup, resume]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -1854,7 +1895,7 @@ export function UltronPage() {
     idle: 'Standby',
     listening:
       settings.wakeWord && now.getTime() >= awakeUntil
-        ? 'Listening for “Ultron”'
+        ? 'Listening for “Hey JARVIS”'
         : settings.wakeWord
           ? `Listening · follow-up ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s`
           : 'Listening',
