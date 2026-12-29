@@ -261,6 +261,57 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     @Command
+    fun startWakeWord(invoke: Invoke) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            requestPermissionForAlias("microphone", invoke, "wakeMicAnswered")
+            return
+        }
+        startWakeWordService(invoke)
+    }
+
+    @PermissionCallback
+    private fun wakeMicAnswered(invoke: Invoke) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) startWakeWordService(invoke)
+        else invoke.reject("Microphone permission is required for Hey JARVIS")
+    }
+
+    private fun startWakeWordService(invoke: Invoke) {
+        val args = invoke.parseArgs(ListenArgs::class.java)
+        try {
+            val intent = Intent(activity, WakeWordService::class.java).putExtra("lang", args.lang)
+            if (android.os.Build.VERSION.SDK_INT >= 26) activity.startForegroundService(intent)
+            else activity.startService(intent)
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject("Could not start Hey JARVIS listening: ${e.message}")
+        }
+    }
+
+    @Command
+    fun stopWakeWord(invoke: Invoke) {
+        activity.stopService(Intent(activity, WakeWordService::class.java))
+        invoke.resolve()
+    }
+
+    @Command
+    fun lockScreen(invoke: Invoke) {
+        val locked = PilotService.lockScreenNow()
+        val out = JSObject()
+        out.put("locked", locked)
+        invoke.resolve(out)
+    }
+
+    @Command
+    fun consumeWakeTrigger(invoke: Invoke) {
+        val prefs = activity.getSharedPreferences(WakeWordService.PREFS, Activity.MODE_PRIVATE)
+        val woke = prefs.getBoolean(WakeWordService.KEY_TRIGGERED, false)
+        if (woke) prefs.edit().putBoolean(WakeWordService.KEY_TRIGGERED, false).apply()
+        val out = JSObject()
+        out.put("woke", woke)
+        invoke.resolve(out)
+    }
+
+    @Command
     fun qr(invoke: Invoke) {
         val args = invoke.parseArgs(QrArgs::class.java)
         val gray = Base64.decode(args.gray, Base64.DEFAULT)
