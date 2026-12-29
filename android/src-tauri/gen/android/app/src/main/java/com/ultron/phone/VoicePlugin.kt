@@ -60,7 +60,10 @@ class QrArgs {
  * Nothing here talks to the network itself; Android's recognizer may.
  */
 @TauriPlugin(
-    permissions = [Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = "microphone")]
+    permissions = [
+        Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = "microphone"),
+        Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications")
+    ]
 )
 class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     private var recognizer: SpeechRecognizer? = null
@@ -266,13 +269,30 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             requestPermissionForAlias("microphone", invoke, "wakeMicAnswered")
             return
         }
-        startWakeWordService(invoke)
+        requestWakeNotificationPermission(invoke)
     }
 
     @PermissionCallback
     private fun wakeMicAnswered(invoke: Invoke) {
-        if (getPermissionState("microphone") == PermissionState.GRANTED) startWakeWordService(invoke)
+        if (getPermissionState("microphone") == PermissionState.GRANTED) requestWakeNotificationPermission(invoke)
         else invoke.reject("Microphone permission is required for Hey JARVIS")
+    }
+
+    private fun requestWakeNotificationPermission(invoke: Invoke) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", invoke, "wakeNotificationsAnswered")
+            return
+        }
+        startWakeWordService(invoke)
+    }
+
+    @PermissionCallback
+    private fun wakeNotificationsAnswered(invoke: Invoke) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED) {
+            startWakeWordService(invoke)
+        } else {
+            invoke.reject("Notifications are required so Android can show when JARVIS is listening")
+        }
     }
 
     private fun startWakeWordService(invoke: Invoke) {
