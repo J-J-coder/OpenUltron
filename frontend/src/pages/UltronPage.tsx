@@ -160,8 +160,9 @@ function loadSettings(): Settings {
     if (saved.jarvis !== 2) {
       Object.assign(saved, { jarvis: 2, engine: 'ultron', accent: 'neon', lang: 'en-GB', kokoroVoice: 'bm_george' });
       if (onNativePhone()) {
-        if (saved.autoListen === undefined) saved.autoListen = true;
-        if (saved.wakeWord === undefined) saved.wakeWord = true;
+        // The user explicitly requested hands-free JARVIS on Android; preserve their later opt-out after this one-time migration.
+        saved.autoListen = true;
+        saved.wakeWord = true;
       }
     }
     // An older build saved the humanoid as an orb style; it is a separate look now.
