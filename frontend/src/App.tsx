@@ -21,6 +21,7 @@ const GetStartedPage = lazyPage(() => import('./pages/GetStartedPage').then((m) 
 const AgentsPage = lazyPage(() => import('./pages/AgentsPage').then((m) => m.AgentsPage));
 const DataSourcesPage = lazyPage(() => import('./pages/DataSourcesPage').then((m) => m.DataSourcesPage));
 const LogsPage = lazyPage(() => import('./pages/LogsPage').then((m) => m.LogsPage));
+const WallDashboardPage = lazyPage(() => import('./pages/WallDashboardPage').then((m) => m.WallDashboardPage));
 
 export default function App() {
   const [setupDone, setSetupDone] = useState(!isTauri());
@@ -207,6 +208,7 @@ export default function App() {
         </Route>
         {/* Full-screen, outside the sidebar layout. */}
         <Route path="ultron" element={<UltronPage />} />
+        <Route path="wall" element={<WallDashboardPage />} />
       </Routes>
       <Toaster position="bottom-right" />
       {commandPaletteOpen && <CommandPalette />}
