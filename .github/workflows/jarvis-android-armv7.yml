@@ -133,9 +133,6 @@ jobs:
           emulator-boot-timeout: 1200
           disable-linux-hw-accel: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -memory 2048
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
           script: |
             adb shell wm size 720x1600
             adb shell wm density 270
@@ -152,3 +149,5 @@ jobs:
             done
             adb logcat -d -s AndroidRuntime:E
             exit 1
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
