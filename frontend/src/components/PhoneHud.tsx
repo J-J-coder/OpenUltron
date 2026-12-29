@@ -271,10 +271,13 @@ const CSS = `
 .ph-ico{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);transition:background .2s,opacity .12s}
 .ph-ico.on{background:var(--text);color:#03101e}
 .ph-dot{position:relative}.ph-dot::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--acc) 60%,var(--warm));box-shadow:0 0 0 2px #050102}
-.ph-core{align-self:center;flex:0 1 auto;display:block;width:min(100vw,50dvh);aspect-ratio:1;min-height:0;margin:auto 0 0;padding:0;border:0;background:none;border-radius:50%}
-.ph-core .jv-canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph-core{position:relative;align-self:center;flex:0 1 auto;display:block;width:min(100vw,50dvh);aspect-ratio:1;min-height:0;margin:auto 0 0;padding:0;border:0;background:none;border-radius:50%;isolation:isolate}
+.ph-core::before{content:"";position:absolute;z-index:0;inset:17%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(49,169,255,.34) 0%,rgba(18,103,214,.18) 38%,transparent 72%);filter:blur(20px);animation:ph-core-pulse 4.8s ease-in-out infinite}
+.ph-core::after{content:"";position:absolute;z-index:3;inset:10%;border:1px solid rgba(89,190,255,.16);border-radius:50%;pointer-events:none;box-shadow:inset 0 0 24px rgba(37,156,255,.12),0 0 26px rgba(37,156,255,.12);animation:ph-core-pulse 5.6s ease-in-out infinite reverse}
+.ph-core .jv-canvas{position:absolute;z-index:1;inset:0;width:100%;height:100%}
 /* no taps: as it turns, the ring's square corners reach over the top buttons */
-.ph-core svg{pointer-events:none;position:absolute;inset:3%;width:94%;height:94%;fill:none;stroke:var(--acc);opacity:.34;animation:jv-rot 90s linear infinite;transition:opacity .5s}
+.ph-core svg{pointer-events:none;position:absolute;z-index:2;inset:3%;width:94%;height:94%;fill:none;stroke:var(--acc);opacity:.34;animation:jv-rot 90s linear infinite;transition:opacity .5s}
+@keyframes ph-core-pulse{0%,100%{transform:scale(.94);opacity:.56}50%{transform:scale(1.04);opacity:1}}
 .ph-core svg .arc{opacity:0;transition:opacity .4s;transform-origin:center;stroke:var(--warm);stroke-linecap:round}
 .jv-thinking .ph-core svg{opacity:.8}
 .jv-thinking .ph-core svg .arc{opacity:1;animation:jv-rot 1.3s linear infinite}
@@ -335,14 +338,14 @@ const CSS = `
 .ph-body dt{color:var(--muted)}.ph-body dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .ph-seeing .ph-core,.ph-seeing .ph-aura,.ph-seeing .ph-top{display:none}
 .ph-seeing{pointer-events:none;justify-content:flex-end}.ph-seeing>*{pointer-events:auto}
-.ph-seeing .ph-say{margin:0 14px 78px;padding:16px 20px;border-radius:26px;background:rgba(14,4,4,.78);text-align:left;align-items:flex-start}
+.ph-seeing .ph-say{margin:0 14px 78px;padding:16px 20px;border-radius:26px;background:rgba(3,14,28,.84);text-align:left;align-items:flex-start}
 .ph-seeing .ph-head{max-width:none;font-size:18px;line-height:1.42;font-weight:400;letter-spacing:0;max-height:30dvh;text-wrap:pretty}
 .ph-seeing .ph-note{margin:0;padding:0;background:none}
-.jv-phone .jv-drawer{width:100%;border:0;background:#0d0404;gap:22px;padding:max(env(safe-area-inset-top),36px) 20px max(env(safe-area-inset-bottom),28px)}
+.jv-phone .jv-drawer{width:100%;border:0;background:#061424;gap:22px;padding:max(env(safe-area-inset-top),36px) 20px max(env(safe-area-inset-bottom),28px)}
 .jv-phone .jv-drawer h2{font:400 28px/1 "Geist Variable",sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--text)}
 .jv-phone .jv-drawer label,.jv-phone .jv-drawer fieldset{font-size:15px}
 .jv-phone .jv-drawer legend{font-size:18px;font-weight:500;color:var(--text);margin-bottom:12px}
-.jv-phone .jv-drawer select,.jv-phone .jv-drawer label>input:not([type]),.jv-phone .jv-drawer label>input[type=password]{width:100%;min-width:0;height:52px;padding:0 14px;border:1px solid var(--edge);border-radius:16px;background:#1d0b0b;color:var(--text);font:400 16px "Geist Variable",sans-serif}
+.jv-phone .jv-drawer select,.jv-phone .jv-drawer label>input:not([type]),.jv-phone .jv-drawer label>input[type=password]{width:100%;min-width:0;height:52px;padding:0 14px;border:1px solid var(--edge);border-radius:16px;background:#0b2138;color:var(--text);font:400 16px "Geist Variable",sans-serif}
 .jv-phone .jv-drawer .jv-icon{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.08)}
 .jv-phone .jv-drawer .jv-reset{height:52px;border-radius:26px;border-color:var(--edge);color:var(--text);font:500 15px "Geist Variable",sans-serif}
 .jv-phone .pl-mode button{flex:1}
