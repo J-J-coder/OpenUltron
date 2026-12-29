@@ -1,7 +1,7 @@
 /**
  * Ultron's v3 neural orb, drawn live with WebGL2.
  *
- * One red dust cloud of ~100k grains that kneads when idle, folds into curling
+ * One luminous blue dust cloud of ~100k grains that kneads when idle, folds into curling
  * sheets as it thinks harder, locks into two counter-rotating rings while a
  * tool runs, and loosens into wisps on an error. Inside it, a web of 230
  * neurons fires synapses; an amber swirl winds through the core with the work
@@ -42,7 +42,7 @@ export type OrbFrame = {
   /** seconds since the wake word / the finished reply, or Infinity */
   sinceWake: number;
   sinceDone: number;
-  /** accent colour '#rrggbb'; the orb is drawn red and hue-shifted to it */
+  /** accent colour '#rrggbb'; the orb is drawn electric blue and hue-shifted to it */
   accent: string;
 };
 
@@ -237,8 +237,8 @@ uniform vec2 uHue;     // cos / sin of the hue turn toward the accent colour
 out vec4 o;
 
 vec3 ramp(float v) {
-  const vec3 c0 = vec3(0.0), c1 = vec3(70.0, 3.0, 6.0), c2 = vec3(190.0, 16.0, 18.0),
-             c3 = vec3(255.0, 60.0, 40.0), c4 = vec3(255.0, 150.0, 110.0), c5 = vec3(255.0, 238.0, 228.0);
+  const vec3 c0 = vec3(0.0), c1 = vec3(3.0, 24.0, 76.0), c2 = vec3(8.0, 86.0, 190.0),
+             c3 = vec3(35.0, 155.0, 255.0), c4 = vec3(125.0, 215.0, 255.0), c5 = vec3(232.0, 250.0, 255.0);
   if (v < 0.18) return mix(c0, c1, v / 0.18);
   if (v < 0.42) return mix(c1, c2, (v - 0.18) / 0.24);
   if (v < 0.68) return mix(c2, c3, (v - 0.42) / 0.26);
@@ -268,14 +268,14 @@ vec3 colorAt(vec2 p) {
   float v = 1.0 - exp(-I * 0.55 * (1.0 + 1.3 * uHeat));
   vec3 rgb = ramp(v);
   float rimI = A.b * 1.4 + M.b * 3.0;
-  rgb += (1.0 - exp(-rimI * 0.35)) * vec3(205.0, 18.0, 42.0);
+  rgb += (1.0 - exp(-rimI * 0.35)) * vec3(25.0, 145.0, 255.0);
   float eI = A.a * 2.2 + M.a * 1.8;
-  rgb += (1.0 - exp(-eI * 0.45)) * vec3(255.0, 165.0, 55.0);
-  rgb += (1.0 - exp(-eI * 0.10)) * vec3(120.0, 110.0, 80.0);
+  rgb += (1.0 - exp(-eI * 0.45)) * vec3(80.0, 225.0, 255.0);
+  rgb += (1.0 - exp(-eI * 0.10)) * vec3(65.0, 135.0, 220.0);
   float dist = sqrt(dot(d, d));
-  rgb += (shockAt(dist, uWakeU, 1.0) + shockAt(dist, uDoneU, 1.3)) * vec3(255.0, 110.0, 90.0);
+  rgb += (shockAt(dist, uWakeU, 1.0) + shockAt(dist, uDoneU, 1.3)) * vec3(105.0, 215.0, 255.0);
   float haze = exp(-rr2 / 2.4);
-  rgb += vec3(28.0 * haze * (1.0 + 0.6 * uAmp + 0.8 * uHeat), 2.0 * haze + 6.0 * uHeat * haze, 4.0 * haze);
+  rgb += vec3(2.0 * haze + 4.0 * uHeat * haze, 18.0 * haze * (1.0 + 0.6 * uAmp + 0.8 * uHeat), 42.0 * haze * (1.0 + uHeat));
   return rgb;
 }
 
@@ -291,7 +291,7 @@ void main() {
     rgb.r = colorAt(q - vec2(floor(gl * 4.0 * uSC + 0.5), 0.0)).r;
     rgb *= 1.0 - gl * (0.22 + 0.06 * sin(uTime * 6.0));
     float grey = (rgb.r + rgb.g + rgb.b) / 3.0;
-    rgb = rgb * (1.0 - 0.3 * gl) + grey * vec3(1.1, 0.35, 0.45) * 0.3 * gl;
+    rgb = rgb * (1.0 - 0.3 * gl) + grey * vec3(0.35, 0.75, 1.1) * 0.3 * gl;
   } else {
     rgb = colorAt(p);
   }
@@ -330,7 +330,7 @@ const smooth = (x: number) => {
   return x * x * x * (x * (6 * x - 15) + 10);
 };
 
-/** YIQ hue angle of a colour, used to turn the red orb toward the HUD accent. */
+/** YIQ hue angle of a colour, used to turn the blue orb toward the HUD accent. */
 export function hueAngle(hex: string): number {
   const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
   const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -338,7 +338,7 @@ export function hueAngle(hex: string): number {
   const q = 0.211 * r - 0.523 * g + 0.312 * b;
   return Math.atan2(q, i);
 }
-const ULTRON_RED_HUE = hueAngle('#ff2a1f');
+const JARVIS_BLUE_HUE = hueAngle('#2f9bff');
 
 type Target = { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number };
 
@@ -708,7 +708,7 @@ export class NeuralOrb {
     bind(0, acc, 'uA');
     bind(1, halfBlur, 'uM');
     bind(2, quarterBlur, 'uW');
-    const turn = hueAngle(f.accent) - ULTRON_RED_HUE;
+    const turn = hueAngle(f.accent) - JARVIS_BLUE_HUE;
     const isRed = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) < 0.05;
     this.set(cp, {
       uRes: [S, S], uC: [C, C], uR: R, uSC: SC, uHeat: heat, uBreathe: breathe, uAmp: amp,
