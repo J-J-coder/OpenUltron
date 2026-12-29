@@ -138,14 +138,8 @@ jobs:
             adb shell wm density 270
             adb install -r "$GITHUB_WORKSPACE/android/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk"
             adb shell am start -n com.ultron.phone/.MainActivity
-            for i in $(seq 1 25); do
-              if adb shell pidof com.ultron.phone >/dev/null 2>&1; then
-                echo "JARVIS process launched successfully on Android 14 emulator."
-                exit 0
-              fi
-              sleep 1
-            done
+            sleep 12
+            adb shell pidof com.ultron.phone
             adb logcat -d -s AndroidRuntime:E
-            exit 1
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
