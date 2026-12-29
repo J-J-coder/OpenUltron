@@ -60,9 +60,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       manifest: {
         id: '/ultron',
-        name: 'Ultron',
-        short_name: 'Ultron',
-        description: 'On-device AI assistant',
+        name: 'JARVIS',
+        short_name: 'JARVIS',
+        description: 'JARVIS personal AI assistant',
         theme_color: '#070b11',
         background_color: '#070b11',
         display: 'standalone',
