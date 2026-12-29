@@ -30,6 +30,18 @@ If you run JARVIS from source, build the web app once: `npm run build` in `front
 Pilot on the phone, taught tasks, quick commands, the humanoid and answers without the PC
 need the Android app.
 
+## iPhone limitations
+
+- Keep JARVIS running on the PC and keep both devices connected to the same Tailscale network.
+- On iPhone, use tap-to-talk while the Home Screen web app is open. iOS does not let a Safari
+  web app keep its microphone listening continuously after the app is backgrounded or the
+  screen is locked, so **Hey JARVIS** is not an always-on iPhone wake word.
+- The Android app has its own native wake-word service; Android may still stop it under battery
+  restrictions, and microphone permission plus the required foreground-service notification
+  must remain enabled.
+- The PC's local Ollama model and PC-control tools are unavailable from the iPhone while the
+  PC is asleep, shut down, or unreachable.
+
 ## What the phone can reach
 
 | | |
