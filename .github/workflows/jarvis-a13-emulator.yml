@@ -1,0 +1,97 @@
+name: JARVIS A13-like Android emulator test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - jarvis-armv7-build
+    paths:
+      - "android/**"
+      - "frontend/**"
+      - ".github/workflows/jarvis-a13-emulator.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  emulator-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Use required npm version
+        run: npm install --global npm@11.19.0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK components
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Set up Rust for emulator
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build:tauri
+
+      - name: Build x86_64 emulator APK
+        working-directory: android
+        run: ../frontend/node_modules/.bin/tauri android build --apk --debug --target x86_64
+
+      - name: Boot A13-like emulator and smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -skin 1080x2408 -memory 4096
+          disable-animations: true
+          script: |
+            adb install -r android/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+            adb shell pm grant com.ultron.phone android.permission.RECORD_AUDIO
+            adb shell am start -n com.ultron.phone/.MainActivity
+            sleep 12
+            adb shell pidof com.ultron.phone
+            adb shell dumpsys activity activities | grep -q "com.ultron.phone/.MainActivity"
+            adb shell screencap -p /sdcard/jarvis-a13.png
+            adb pull /sdcard/jarvis-a13.png jarvis-a13-emulator.png
+
+      - name: Upload emulator screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-A13-emulator-screenshot
+          path: jarvis-a13-emulator.png
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload x86_64 emulator APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-emulator-x86_64-debug
+          path: android/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+          if-no-files-found: error
+          retention-days: 7
