@@ -1704,7 +1704,11 @@ export function UltronPage() {
     update({ autoListen: next });
     if (!next) {
       autoListenAttemptedRef.current = false;
-      if (streamRef.current || phoneEarsRef.current) stopMic();
+      if (onNativePhone()) {
+        phoneEarsRef.current = false;
+        stopNative();
+        go('idle');
+      } else if (streamRef.current || phoneEarsRef.current) stopMic();
       return;
     }
     if (onNativePhone()) {
