@@ -75,7 +75,9 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -skin 1080x2408 -dpi-device 400 -memory 4096
           disable-animations: true
           script: |
-            adb install -r android/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+            APK="$GITHUB_WORKSPACE/android/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+            test -f "$APK"
+            adb install -r "$APK"
             adb shell pm grant com.ultron.phone android.permission.RECORD_AUDIO
             adb shell am start -n com.ultron.phone/.MainActivity
             sleep 12
