@@ -27,15 +27,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # The legacy "tools" SDK package was removed from Google's repository.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install required npm version
         run: npm install --global npm@11.19.0
 
       - name: Install Android SDK and NDK
         run: |
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
           yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
