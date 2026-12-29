@@ -136,8 +136,11 @@ jobs:
           script: |
             adb shell wm size 720x1600
             adb shell wm density 270
-            APK="$(find "$GITHUB_WORKSPACE/android/src-tauri/gen/android/app/build/outputs/apk" -name '*.apk' -type f | head -n 1)"
-            test -n "$APK"
+            echo "Workspace: $GITHUB_WORKSPACE"
+            pwd
+            find "$GITHUB_WORKSPACE" -type f -name '*.apk' -print | head -20
+            APK="$(find "$GITHUB_WORKSPACE" -type f -name '*.apk' | head -n 1)"
+            if [ -z "$APK" ]; then echo "No APK found in workspace"; exit 1; fi
             adb install -r "$APK"
             adb shell am start -n com.ultron.phone/.MainActivity
             for i in $(seq 1 25); do
