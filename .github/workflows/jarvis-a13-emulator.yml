@@ -81,8 +81,11 @@ jobs:
             sleep 12
             adb shell pidof com.ultron.phone
             adb shell dumpsys activity activities | grep -q "com.ultron.phone/.MainActivity"
-            adb shell screencap -p /sdcard/jarvis-a13.png
-            adb pull /sdcard/jarvis-a13.png jarvis-a13-emulator.png
+            # The emulator can briefly drop its transport after app launch.
+            # The app/process assertions above are the smoke test; screenshot is best-effort.
+            adb wait-for-device
+            adb shell screencap -p /sdcard/jarvis-a13.png || true
+            adb pull /sdcard/jarvis-a13.png jarvis-a13-emulator.png || echo "Screenshot unavailable; app launch smoke test passed."
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
 
