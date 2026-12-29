@@ -58,6 +58,10 @@ jobs:
           if (!(Get-ChildItem $static -Recurse -Filter "sw.js" -ErrorAction SilentlyContinue)) { throw "PWA service worker missing" }
           Write-Host "JARVIS iPhone PWA assets verified."
 
+      - name: Install unzip for Ollama sidecar
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - name: Download Windows Ollama runtime
         shell: bash
         run: |
