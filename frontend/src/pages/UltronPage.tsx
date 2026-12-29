@@ -971,13 +971,14 @@ export function UltronPage() {
   useEffect(() => {
     if (!onNativePhone()) return;
     const id = window.setInterval(() => {
-      void consumeWakeTrigger().then((woke) => {
-        if (!woke) return;
+      void consumeWakeTrigger().then((wake) => {
+        if (!wake.woke) return;
         awakeRef.current = Date.now() + FOLLOW_UP_MS;
         setAwakeUntil(awakeRef.current);
         phoneEarsRef.current = true;
         autoListenAttemptedRef.current = true;
-        resumeRef.current();
+        if (wake.text) heardRef.current(wake.text);
+        else resumeRef.current();
       }).catch(() => undefined);
     }, 900);
     return () => window.clearInterval(id);
