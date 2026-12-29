@@ -1007,5 +1007,6 @@ class PilotService : AccessibilityService() {
         private const val NO_START = "I couldn't tell which app that was, so I stopped watching. Please teach me again and open the app by its icon."
         private const val NO_SECRETS = "I never learn passwords, codes or card numbers, so I stopped watching and forgot this one."
         @Volatile var on: PilotService? = null
+        fun lockScreenNow(): Boolean = on?.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN) ?: false
     }
 }
