@@ -124,7 +124,7 @@ export function PhoneHud(p: {
 
       <header className="ph-top">
         <div className="ph-id">
-          <b>ULTRON</b>
+          <b>JARVIS</b>
           <span className={p.linked ? 'on' : ''}>{p.linked ? 'Linked to your PC' : native ? 'Standalone' : 'Not linked'}</span>
         </div>
         {native && (
@@ -174,8 +174,8 @@ export function PhoneHud(p: {
             <Crosshair size={22} />
           </button>
         )}
-        <label className="sr-only" htmlFor="ph-input">Message Ultron</label>
-        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask Ultron'} autoComplete="off" enterKeyHint="send" />
+        <label className="sr-only" htmlFor="ph-input">Message JARVIS</label>
+        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask JARVIS'} autoComplete="off" enterKeyHint="send" />
         {typed ? (
           <button type="submit" className="ph-go" aria-label="Send"><ArrowUp size={24} /></button>
         ) : (
@@ -203,7 +203,7 @@ export function PhoneHud(p: {
                 (log.length ? (
                   log.map((l, i) => <p key={i} className={`ph-msg ph-${l.role}`}>{l.text || '···'}</p>)
                 ) : (
-                  <p className="ph-empty">Your chats with Ultron show up here.</p>
+                  <p className="ph-empty">Your chats with JARVIS show up here.</p>
                 ))}
               {p.sheet === 'activity' && p.activity}
               {p.sheet === 'pc' && p.pc}
@@ -222,9 +222,9 @@ export function PilotAbout({ state, onRun }: { state: PilotCard; onRun: (task: s
   if (state === 'off')
     return (
       <div className="ph-about">
-        <p>To use Pilot, allow it once: in Android’s Accessibility settings, open <b>Ultron Pilot</b> and switch it on. Then come back here.</p>
+        <p>To use Pilot, allow it once: in Android’s Accessibility settings, open <b>JARVIS Pilot</b> and switch it on. Then come back here.</p>
         <p>Already on, or does Android say it’s malfunctioning? Switch it off and on again.</p>
-        <p>Is it greyed out? Open Ultron’s App info in Android settings, tap the three dots, then “Allow restricted settings”.</p>
+        <p>Is it greyed out? Open JARVIS’s App info in Android settings, tap the three dots, then “Allow restricted settings”.</p>
       </div>
     );
   return (
