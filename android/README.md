@@ -123,11 +123,21 @@ It builds on [OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse) (MIT):
 
 ## Build
 
-Needs JDK 17, the Android SDK (platform 35, NDK 27) and Rust's Android targets.
+Needs JDK 17, Android SDK platform 37, build-tools 37.0.0, NDK 27.2.12479018
+and the Rust Android target for the architecture you are building.
 
-```
+The existing 64-bit ARM build remains:
+
+```sh
 cd frontend && npm run build:tauri
 cd ../android && ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
 ```
 
-The APK lands in `src-tauri/gen/android/app/build/outputs/apk/`.
+For the 32-bit ARM build, see [ARMV7-32BIT.md](ARMV7-32BIT.md) and run
+`bash android/build-armv7.sh` from the repository root. It targets
+`armeabi-v7a` and verifies the APK's native-library ABI before reporting success.
+
+A successful build is not proof that every third-party native SDK supports 32-bit ARM.
+In particular, test the on-device Gemma/LiteRT-LM path on a real 32-bit device before
+claiming feature parity. The 32-bit build workflow is deliberately separate from the
+existing 64-bit release.
