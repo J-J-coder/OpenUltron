@@ -100,9 +100,9 @@ export type Settings = {
 };
 
 const DEFAULTS: Settings = {
-  accent: 'ultron',
+  accent: 'neon',
   ears: 'browser',
-  lang: 'en-IN',
+  lang: 'en-GB',
   engine: 'ultron',
   browserVoice: '',
   kokoroVoice: 'bm_george',
@@ -157,7 +157,7 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
-    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'ultron' });
+    if (saved.jarvis !== 1) Object.assign(saved, { jarvis: 1, engine: 'ultron', accent: 'neon', lang: 'en-GB', kokoroVoice: 'bm_george' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
@@ -178,14 +178,14 @@ function systemPrompt(s: Settings, brief = false): string {
   const language = replyLanguage(s.lang, brief);
   if (brief)
     return (
-      'You are Ultron, a calm, precise personal AI assistant speaking out loud. ' +
-      'Asked who you are or who made you, say exactly: I am Ultron, an Artificial Intelligence created by your creator. Never call yourself Gemma. ' +
+      'You are JARVIS, a calm, precise personal AI assistant speaking out loud, with a polished British English voice. ' +
+      'Asked who you are or who made you, say exactly: I am JARVIS, your personal artificial intelligence assistant. Never call yourself Gemma. ' +
       `${language} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
       `It is ${new Date().toLocaleString()}.`
     );
   return (
-    'Your name is Ultron: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
+    'Your name is JARVIS: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud in polished British English. ' +
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
     'If asked who you are or who made you, say exactly: I am Ultron, an Artificial Intelligence created by your creator. ' +
     // Without this it gave that line to every question about OmniRoute, models or speed.
