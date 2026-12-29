@@ -325,9 +325,11 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     fun consumeWakeTrigger(invoke: Invoke) {
         val prefs = activity.getSharedPreferences(WakeWordService.PREFS, Activity.MODE_PRIVATE)
         val woke = prefs.getBoolean(WakeWordService.KEY_TRIGGERED, false)
-        if (woke) prefs.edit().putBoolean(WakeWordService.KEY_TRIGGERED, false).apply()
+        val heard = if (woke) prefs.getString(WakeWordService.KEY_TEXT, "").orEmpty() else ""
+        if (woke) prefs.edit().putBoolean(WakeWordService.KEY_TRIGGERED, false).remove(WakeWordService.KEY_TEXT).apply()
         val out = JSObject()
         out.put("woke", woke)
+        out.put("text", heard)
         invoke.resolve(out)
     }
 
